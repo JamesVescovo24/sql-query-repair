@@ -10,6 +10,11 @@ REPORT_DIR = "reports"
 MAX_REPORT_BYTES = 1_000_000
 SHA256_PATTERN = re.compile(r"[0-9a-f]{64}\Z")
 
+def sql_ok(sql):
+    return (isinstance(sql, str) and 0 < len(sql) <= 3000
+            and re.match(r"^\s*SELECT\b", sql, re.I) is not None
+            and not any(mark in sql for mark in (";", "--", "/*", "*/")))
+
 
 def result(ok, message, **details):
     return {"valid": bool(ok), "score": 1.0 if ok else 0.0, "message": message, "details": details}

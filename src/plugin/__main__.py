@@ -12,6 +12,7 @@ from mcp.server.stdio import stdio_server
 from slimconfig import build_output, output_schema, plain_output
 
 from contract import TOOLS, Tool
+from plugin import b3
 from plugin.logic import pin_reference, read_dataset, save_candidate
 
 server = Server("sql-query-repair")
@@ -20,6 +21,9 @@ IMPLEMENTATIONS = {
     Tool.PIN: pin_reference,
     Tool.READ: read_dataset,
     Tool.SAVE: save_candidate,
+    Tool.B3_READ: b3.read_case,
+    Tool.B3_PIN: b3.pin_truth,
+    Tool.B3_SAVE: b3.save_sql,
 }
 
 @server.list_tools()

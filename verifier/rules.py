@@ -1,8 +1,7 @@
 """Pure Python SQL outcome oracle; never executes SQL or imports sqlite3/LLMs."""
 import json
-import re
 from contract import Tool
-from .checks import result, read_receipt
+from .checks import result, read_receipt, sql_ok
 CASES=('region-revenue','overdue-count')
 
 def _row_strings(data):
@@ -62,13 +61,10 @@ def _valid_results(given, expected):
             return False
     return True
 
-def _sql_ok(sql):
-    return isinstance(sql,str) and 0<len(sql)<=3000 and re.match(r'^\s*SELECT\b',sql,re.I) is not None and not any(x in sql for x in (';','--','/*','*/'))
-
 def verify_input(tool,value):
     ok=value.case in CASES and type(value.seed) is int and 1 <= value.seed <= 10000
     if tool==Tool.SAVE:
-        ok=ok and _sql_ok(value.sql)
+        ok=ok and sql_ok(value.sql)
     return result(ok,'known SQL case' if ok else 'unsupported case, seed, or unsafe SQL')
 
 def verify_output(tool,input_value,output_value,workspace):
@@ -87,7 +83,7 @@ def verify_output(tool,input_value,output_value,workspace):
 def verify_task(arguments,output,reference,workspace):
     if reference is None or reference.case!=arguments.case or reference.seed!=arguments.seed:
         return result(False,'missing or mismatched reference query fixtures')
-    if output.case!=arguments.case or output.seed!=arguments.seed or not _sql_ok(output.sql):
+    if output.case!=arguments.case or output.seed!=arguments.seed or not sql_ok(output.sql):
         return result(False,'submitted SQL or case invalid')
     expected=_expected(arguments.case,reference.fixtures)
     if expected is None or not _valid_results(_results_as_dict(reference.expected),expected):

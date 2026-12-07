@@ -1,7 +1,7 @@
 _ > nanoagent.plugin.v0001.ManifestConfig:
 id: sql-query-repair
 name: SQL Query Repair
-version: 0.1.1
+version: 0.2.1
 status: ready
 spec: nanoagent.plugin/v0001
 
@@ -22,6 +22,12 @@ tools > dict[contract.Tool, nanoagent.plugin.v0001.ToolConfig]:
     description: Read the task's original data and instructions from reproducible built-in fixtures
   run_candidate_sql:
     description: Validate the submitted candidate's structure and save its actual result artifact in the workspace
+  read_b3_case:
+    description: Read both B3 joins, the order ranges, the sampled emails, and the complete orders and customers
+  pin_b3_truth:
+    description: Execute the original and proposed B3 joins on the seeded PostgreSQL fixture
+  run_b3_sql:
+    description: Run the submitted SELECT on PostgreSQL for every range and save its rows and the agent's assessments
 
 tasks > dict[contract.Task, nanoagent.plugin.v0001.TaskConfig]:
   repair-sql:
@@ -34,3 +40,13 @@ tasks > dict[contract.Task, nanoagent.plugin.v0001.TaskConfig]:
       Follow the task rules shown by the reader and compute a candidate solution yourself.
       Save your candidate with run_candidate_sql. Correct errors if a tool rejects a candidate.
       Call submit with the save tool's output object, unchanged. Do not assert success without submitting it.
+  repair-b3-join:
+    description: Assess and repair the PostgreSQL B3 customer join across three order ranges
+    runner: agent
+    tools: [read_b3_case, run_b3_sql]
+    reference: pin_b3_truth
+    instructions: |-
+      Read the fixture with read_b3_case. Inspect all orders and customers associated with each sampled email by either join.
+      For each order range, decide whether the proposed customer_id join preserves the original rows and give its exact missing and extra rows.
+      Run one read-only SELECT that preserves the original results in all three ranges with run_b3_sql. Inspect the resulting rows and repair the SQL if necessary.
+      Call submit with the complete output from run_b3_sql.

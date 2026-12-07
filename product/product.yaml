@@ -1,6 +1,6 @@
 _ > nanoagent.plugin.v0001.ProductConfig:
-tagline: "Fix an incorrect SQL query and validate its output across three SQLite fixtures"
-summary: "A repaired query must produce the reference rows on three deterministic databases. All input data are built into the repository and no external services are called."
+tagline: "Repair SQLite queries and assess a PostgreSQL customer join"
+summary: "Compare the B3 email and ID joins across seeded order ranges, identify each changed row, and submit a read-only repair. The SQLite tasks check aggregates across three fixtures."
 highlights:
   - "Deterministic, documented fixtures and fixed outcome rules"
   - "Verifies an actual saved report, not a claimed answer"
